@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pia151 · AI 创作集</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg0: #07080d;
+      --bg1: #0e1018;
+      --card: rgba(20, 24, 36, 0.72);
+      --stroke: rgba(255, 255, 255, 0.08);
+      --text: #eef0f7;
+      --muted: #9aa3b5;
+      --accent: #7c5cff;
+      --accent2: #34d399;
+      --warn: #fbbf24;
+      --shadow: 0 28px 80px rgba(0, 0, 0, 0.55);
+      --radius: 18px;
+      --font: "DM Sans", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font);
+      color: var(--text);
+      background:
+        radial-gradient(1000px 600px at 12% -8%, rgba(124, 92, 255, 0.22), transparent 55%),
+        radial-gradient(800px 500px at 92% 8%, rgba(52, 211, 153, 0.12), transparent 50%),
+        linear-gradient(165deg, var(--bg0), var(--bg1) 40%, #0a0c12);
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .wrap {
+      width: min(1120px, 100% - 40px);
+      margin: 0 auto;
+      padding: 48px 0 80px;
+    }
+
+    header.hero {
+      display: grid;
+      gap: 20px;
+      padding: 36px 0 48px;
+      border-bottom: 1px solid var(--stroke);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--muted);
+      border: 1px solid var(--stroke);
+      background: rgba(255, 255, 255, 0.03);
+      width: fit-content;
+    }
+
+    .badge span.dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent2);
+      box-shadow: 0 0 12px var(--accent2);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.1rem, 4vw, 3rem);
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+    }
+
+    h1 em {
+      font-style: normal;
+      background: linear-gradient(120deg, #c4b5fd, #7c5cff 45%, #34d399);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .lead {
+      margin: 0;
+      max-width: 52ch;
+      color: var(--muted);
+      font-size: 1.05rem;
+      line-height: 1.65;
+    }
+
+    .links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .links a {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--stroke);
+      background: rgba(255, 255, 255, 0.04);
+      font-size: 0.9rem;
+      transition: transform 0.15s, border-color 0.2s, background 0.2s;
+    }
+
+    .links a:hover {
+      transform: translateY(-1px);
+      border-color: rgba(124, 92, 255, 0.45);
+      background: rgba(124, 92, 255, 0.12);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 36px 0 20px;
+    }
+
+    .toolbar h2 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 600;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filters button {
+      border: 1px solid var(--stroke);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: color 0.2s, border-color 0.2s, background 0.2s;
+    }
+
+    .filters button:hover { color: var(--text); }
+    .filters button.active {
+      color: #fff;
+      border-color: rgba(124, 92, 255, 0.55);
+      background: rgba(124, 92, 255, 0.2);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 18px;
+    }
+
+    article.card {
+      position: relative;
+      border-radius: var(--radius);
+      border: 1px solid var(--stroke);
+      background: var(--card);
+      backdrop-filter: blur(12px);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 100%;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    article.card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(124, 92, 255, 0.35);
+    }
+
+    .thumb {
+      aspect-ratio: 16 / 10;
+      background: linear-gradient(135deg, #1a1f2e, #12151f);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .thumb .ph {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+    }
+
+    .type-pill {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      background: rgba(7, 8, 13, 0.65);
+      border: 1px solid var(--stroke);
+    }
+
+    .body {
+      padding: 18px 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-family: var(--mono);
+    }
+
+    .body h3 {
+      margin: 0;
+      font-size: 1.08rem;
+      line-height: 1.35;
+    }
+
+    .body p.desc {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.55;
+      flex: 1;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tags span {
+      font-size: 0.72rem;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--muted);
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .actions button,
+    .actions a.btn {
+      flex: 1;
+      text-align: center;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: none;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      font-family: var(--font);
+    }
+
+    .actions .primary {
+      background: linear-gradient(135deg, #8b74ff, #5b3fd9);
+      color: #fff;
+    }
+
+    .actions .ghost {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border: 1px solid var(--stroke);
+    }
+
+    .note {
+      margin-top: 40px;
+      padding: 20px 22px;
+      border-radius: var(--radius);
+      border: 1px dashed rgba(251, 191, 36, 0.35);
+      background: rgba(251, 191, 36, 0.06);
+      color: #fde68a;
+      font-size: 0.88rem;
+      line-height: 1.6;
+    }
+
+    .note code {
+      font-family: var(--mono);
+      font-size: 0.82em;
+      color: #fff;
+      background: rgba(0, 0, 0, 0.35);
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    /* Modal */
+    dialog.modal {
+      border: none;
+      padding: 0;
+      border-radius: 20px;
+      max-width: min(920px, 100% - 32px);
+      background: #0f121a;
+      color: var(--text);
+      box-shadow: var(--shadow);
+    }
+
+    dialog.modal::backdrop {
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(6px);
+    }
+
+    .modal-inner {
+      padding: 22px 22px 20px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .modal-inner header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .modal-inner h3 { margin: 0; font-size: 1.25rem; }
+    .modal-inner button.close {
+      border: 1px solid var(--stroke);
+      background: rgba(255,255,255,0.06);
+      color: var(--text);
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 1.1rem;
+      line-height: 1;
+    }
+
+    .modal-media {
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--stroke);
+      background: #0a0c12;
+    }
+
+    .modal-media img {
+      width: 100%;
+      max-height: 62vh;
+      object-fit: contain;
+      display: block;
+      background: #000;
+    }
+
+    .modal-body { color: var(--muted); line-height: 1.65; font-size: 0.95rem; }
+    .modal-body pre {
+      margin: 0;
+      padding: 14px;
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.45);
+      color: #e5e7eb;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      overflow: auto;
+      max-height: 40vh;
+      white-space: pre-wrap;
+    }
+
+    footer {
+      margin-top: 56px;
+      padding-top: 28px;
+      border-top: 1px solid var(--stroke);
+      color: var(--muted);
+      font-size: 0.82rem;
+      text-align: center;
+    }
+
+    @media (max-width: 520px) {
+      .wrap { width: min(1120px, 100% - 24px); }
+      header.hero { padding-top: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <div class="badge"><span class="dot" aria-hidden="true"></span> AI 作品集</div>
+      <h1>你好，我是 <em id="displayName">Pia151</em></h1>
+      <p class="lead" id="displayBio">
+        AI新手上路，分享我玩AI的作品。
+      </p>
+      <nav class="links" id="socialLinks" aria-label="社交链接"></nav>
+    </header>
+
+    <div class="toolbar">
+      <h2>精选作品</h2>
+      <div class="filters" id="filters" role="tablist" aria-label="筛选类型"></div>
+    </div>
+
+    <section class="grid" id="grid" aria-live="polite"></section>
+
+    <div class="note">
+      <strong>如何添加作品：</strong> 用编辑器打开本页，在脚本里的 <code>PROFILE</code> 与 <code>WORKS</code> 数组中修改。
+      图片可放在同目录的 <code>media/</code> 文件夹，把 <code>thumb</code> / <code>src</code> 写成相对路径，例如 <code>media/myart.png</code>。
+      若本地双击打开时图片不显示，可在该文件夹里运行 <code>npx --yes serve</code> 后访问浏览器给出的地址。
+    </div>
+
+    <footer>
+      <span id="footerLine">© 2026 · 用热爱与提示词堆出来的角落</span>
+    </footer>
+  </div>
+
+  <dialog class="modal" id="modal" aria-modal="true">
+    <div class="modal-inner">
+      <header>
+        <h3 id="mTitle"></h3>
+        <button type="button" class="close" id="mClose" aria-label="关闭">×</button>
+      </header>
+      <div class="modal-media" id="mMedia"></div>
+      <div class="modal-body" id="mBody"></div>
+    </div>
+  </dialog>
+
+  <script>
+    /**
+     * ========== 在这里编辑你的主页 ==========
+     */
+    const PROFILE = {
+      name: "Pia151",
+      bio: "AI新手上路，分享我玩AI的作品。",
+      footer: "© 2026 · Pia151 · AI 创作集",
+      links: [
+        { label: "GitHub", href: "https://github.com/Pia151" },
+        { label: "小红书", href: "#" },
+        { label: "邮箱", href: "#" },
+      ],
+    };
+
+    /**
+     * type: image | text | audio | video | link
+     * thumb: 卡片封面图（可选，留空则显示占位）
+     * src: 大图 / 音频 / 视频地址（可选）
+     * body: 详情区文字；type 为 text 时可写长文，也可用 content 字段放纯文本
+     * tags: 筛选标签，建议包含「全部」之外的类型词，如 图像 / 文案 / 音乐
+     */
+    const WORKS = [
+      {
+        id: "1",
+        title: "霓虹雨巷 · 概念图",
+        type: "image",
+        date: "2026-05-01",
+        tool: "Midjourney",
+        desc: "赛博朋克风格的雨夜街道，用作个人项目的封面概念。",
+        thumb: "https://picsum.photos/seed/neon-alley/800/500",
+        src: "https://picsum.photos/seed/neon-alley/1600/1000",
+        tags: ["图像", "Midjourney"],
+        href: "",
+      },
+      {
+        id: "2",
+        title: "产品 Slogan 十条",
+        type: "text",
+        date: "2026-04-20",
+        tool: "Claude",
+        desc: "为虚构咖啡品牌写的十条中英文案，保留语气对比。",
+        thumb: "",
+        content:
+          "1. 早起的人，先喝世界。\n2. 苦一点，清醒一点。\n3. Slow roast, fast ideas.\n4. 杯中有风，桌上有光。\n…（此处可继续粘贴你的生成结果）",
+        tags: ["文案", "Claude"],
+        href: "",
+      },
+      {
+        id: "3",
+        title: "Lo-fi 循环 Demo",
+        type: "audio",
+        date: "2026-04-02",
+        tool: "Suno",
+        desc: "一段未发行的 Lo-fi 循环，适合当工作背景音。",
+        thumb: "https://picsum.photos/seed/lofi-wave/800/500",
+        src: "", // 填入你的音频 URL，例如上传到网盘后的直链
+        tags: ["音乐", "Suno"],
+        href: "https://suno.com", // 若没有直链，可填作品在 Suno 的页面
+      },
+      {
+        id: "4",
+        title: "粒子字体实验",
+        type: "video",
+        date: "2026-03-18",
+        tool: "Runway",
+        desc: "把静态标志做成粒子飘散短片的过程稿。",
+        thumb: "https://picsum.photos/seed/particle-type/800/500",
+        src: "", // 可填 .mp4 直链
+        tags: ["视频", "Runway"],
+        href: "",
+      },
+    ];
+
+    const TYPE_LABEL = {
+      image: "图像",
+      text: "文本",
+      audio: "音频",
+      video: "视频",
+      link: "链接",
+    };
+
+    const grid = document.getElementById("grid");
+    const filtersEl = document.getElementById("filters");
+    const modal = document.getElementById("modal");
+    const mTitle = document.getElementById("mTitle");
+    const mMedia = document.getElementById("mMedia");
+    const mBody = document.getElementById("mBody");
+    const mClose = document.getElementById("mClose");
+
+    let activeTag = "全部";
+
+    function initProfile() {
+      document.getElementById("displayName").textContent = PROFILE.name;
+      document.getElementById("displayBio").textContent = PROFILE.bio;
+      document.getElementById("footerLine").textContent = PROFILE.footer;
+
+      const nav = document.getElementById("socialLinks");
+      nav.innerHTML = "";
+      (PROFILE.links || []).forEach((l) => {
+        const a = document.createElement("a");
+        a.href = l.href || "#";
+        a.textContent = l.label;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        nav.appendChild(a);
+      });
+    }
+
+    function allTags() {
+      const s = new Set(["全部"]);
+      WORKS.forEach((w) => (w.tags || []).forEach((t) => s.add(t)));
+      return Array.from(s);
+    }
+
+    function renderFilters() {
+      filtersEl.innerHTML = "";
+      allTags().forEach((tag) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = tag;
+        b.className = tag === activeTag ? "active" : "";
+        b.addEventListener("click", () => {
+          activeTag = tag;
+          [...filtersEl.children].forEach((x) => x.classList.remove("active"));
+          b.classList.add("active");
+          renderGrid();
+        });
+        filtersEl.appendChild(b);
+      });
+    }
+
+    function filteredWorks() {
+      if (activeTag === "全部") return WORKS;
+      return WORKS.filter((w) => (w.tags || []).includes(activeTag));
+    }
+
+    function openModal(work) {
+      mTitle.textContent = work.title;
+      mMedia.innerHTML = "";
+      mBody.innerHTML = "";
+
+      if (work.type === "image" && work.src) {
+        const img = document.createElement("img");
+        img.src = work.src;
+        img.alt = work.title;
+        mMedia.appendChild(img);
+      } else if (work.type === "video" && work.src) {
+        const v = document.createElement("video");
+        v.controls = true;
+        v.src = work.src;
+        v.style.width = "100%";
+        mMedia.appendChild(v);
+      } else if (work.type === "audio") {
+        if (work.src) {
+          const a = document.createElement("audio");
+          a.controls = true;
+          a.src = work.src;
+          a.style.width = "100%";
+          mMedia.appendChild(a);
+        } else if (work.href) {
+          mBody.innerHTML += `<p>暂无直链音频，可前往：<a href="${work.href}" target="_blank" rel="noopener">${work.href}</a></p>`;
+        }
+      } else if (work.type === "text") {
+        const pre = document.createElement("pre");
+        pre.textContent = work.content || work.desc || "";
+        mMedia.appendChild(pre);
+      } else if (work.thumb) {
+        const img = document.createElement("img");
+        img.src = work.thumb;
+        img.alt = work.title;
+        mMedia.appendChild(img);
+      }
+
+      const bits = [];
+      bits.push(`<strong>${work.tool || "AI"}</strong> · ${work.date || ""}`);
+      if (work.desc && work.type !== "text") bits.push(`<p>${escapeHtml(work.desc)}</p>`);
+      if (work.type === "text" && work.desc) bits.push(`<p>${escapeHtml(work.desc)}</p>`);
+      if (work.href && work.type !== "audio") {
+        bits.push(`<p><a href="${work.href}" target="_blank" rel="noopener">打开链接 →</a></p>`);
+      }
+      mBody.innerHTML = bits.join("") + mBody.innerHTML;
+      modal.showModal();
+    }
+
+    function escapeHtml(s) {
+      return String(s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderGrid() {
+      grid.innerHTML = "";
+      filteredWorks().forEach((work) => {
+        const card = document.createElement("article");
+        card.className = "card";
+
+        const thumb = document.createElement("div");
+        thumb.className = "thumb";
+        const pill = document.createElement("span");
+        pill.className = "type-pill";
+        pill.textContent = TYPE_LABEL[work.type] || work.type;
+        thumb.appendChild(pill);
+
+        if (work.thumb) {
+          const img = document.createElement("img");
+          img.src = work.thumb;
+          img.alt = "";
+          img.loading = "lazy";
+          thumb.appendChild(img);
+        } else {
+          const ph = document.createElement("div");
+          ph.className = "ph";
+          ph.textContent = (work.type || "work").toUpperCase();
+          thumb.appendChild(ph);
+        }
+
+        const body = document.createElement("div");
+        body.className = "body";
+        body.innerHTML = `
+          <div class="meta"><span>${escapeHtml(work.date || "")}</span><span>${escapeHtml(work.tool || "")}</span></div>
+          <h3>${escapeHtml(work.title)}</h3>
+          <p class="desc">${escapeHtml(work.desc || "")}</p>
+        `;
+
+        const tags = document.createElement("div");
+        tags.className = "tags";
+        (work.tags || []).forEach((t) => {
+          const sp = document.createElement("span");
+          sp.textContent = t;
+          tags.appendChild(sp);
+        });
+
+        const actions = document.createElement("div");
+        actions.className = "actions";
+
+        const btnDetail = document.createElement("button");
+        btnDetail.type = "button";
+        btnDetail.className = "primary";
+        btnDetail.textContent = "查看详情";
+        btnDetail.addEventListener("click", () => openModal(work));
+
+        const btnLink = document.createElement("a");
+        btnLink.className = "btn ghost";
+        if (work.href) {
+          btnLink.href = work.href;
+          btnLink.target = "_blank";
+          btnLink.rel = "noopener noreferrer";
+          btnLink.textContent = "外链";
+        } else {
+          btnLink.href = "#";
+          btnLink.textContent = "外链";
+          btnLink.addEventListener("click", (e) => e.preventDefault());
+          btnLink.style.opacity = "0.45";
+          btnLink.style.pointerEvents = "none";
+        }
+
+        actions.append(btnDetail, btnLink);
+        body.append(tags, actions);
+        card.append(thumb, body);
+        grid.appendChild(card);
+      });
+    }
+
+    mClose.addEventListener("click", () => modal.close());
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) modal.close();
+    });
+
+    initProfile();
+    renderFilters();
+    renderGrid();
+  </script>
+</body>
+</html>
